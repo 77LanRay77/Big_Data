@@ -1,0 +1,9 @@
+step,description,removed_rows,rows,invoices,items,customers,mean_basket_distinct_items
+raw,original file,0,541909,25900,4070,4372,20.51061776061776
+cancellations,InvoiceNo starting with 'C' (returns/cancellations),9288,532621,22064,4059,4339,23.662345902828136
+adjustments,InvoiceNo starting with 'A' (bad-debt adjustments),3,532618,22061,4058,4339,23.665427677802455
+quantity_le_0,Quantity <= 0,1336,531282,20725,3940,4339,25.126513872135103
+unitprice_le_0,UnitPrice <= 0,1179,530103,19959,3921,4338,26.03341850794128
+non_product,"non-merchandise StockCodes (postage, fees, vouchers ...)",2345,527758,19773,3907,4334,26.16138168209174
+missing_description,missing/blank Description,0,527758,19773,3907,4334,26.16138168209174
+duplicates,exact duplicate rows,5221,522537,19773,3907,4334,26.16138168209174

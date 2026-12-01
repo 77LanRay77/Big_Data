@@ -1,0 +1,11 @@
+,value
+codes_with_multiple_descriptions,217
+descriptions_with_multiple_codes,135
+case_collision_codes,218
+items_price_ratio_gt_10,123
+top_quantity_lines_with_matching_cancellation,4
+invoices_multi_customer,0
+invoices_multi_country,0
+invoices_multi_timestamp,42
+invoices_repeated_item_lines,2007
+customers_multi_country,8

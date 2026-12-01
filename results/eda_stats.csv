@@ -1,0 +1,14 @@
+,value
+invoices,19773.0
+items,3907.0
+customers,4334.0
+countries,38.0
+uk_share,0.9053254437869822
+basket_mean,26.16138168209174
+basket_median,15.0
+item_gini,0.6277431999574411
+items_sup_ge_1pct,829.0
+one_time_customer_share,0.34725426857406555
+invoices_without_customer,1371.0
+date_min,1291191960.0
+date_max,1323435000.0
