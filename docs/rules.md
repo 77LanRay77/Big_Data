@@ -85,7 +85,7 @@
   - leverage 趨近 0：P(AB) 和 P(A)P(B) 都被稀釋。
   - conviction 只增加 1～12%：當 P(B) → 0 時，conviction → 1/(1 − conf)。
   - all_confidence、max_confidence、Kulczynski、cosine、IR、Jaccard **完全不變**（相對值恆為 1.000）。
-- **結論**：實驗驗證了 Tan et al. (2002) 和 Wu et al. (2010) 的理論。在「沒有買 A 也沒有買 B 的交易」很多的零售資料中（本資料任何一對商品的 null-transaction 比例都 > 85%），lift 和 χ² 的大小大部分反映的是「商品有多冷門」，而不是「關聯有多強」。這也是第 4 節中 lift 的 Top-20 被冷門的 HERB MARKER 佔滿的原因。
+- **結論**：實驗驗證了 Tan et al. (2002) 和 Wu et al. (2010) 的理論。在「沒有買 A 也沒有買 B 的交易」很多的零售資料中（本資料任何一對商品，A、B 都沒有出現的交易都佔 78% 以上；因為最熱門的兩項商品支持度只有 11.1% 和 10.6%），lift 和 χ² 的大小大部分反映的是「商品有多冷門」，而不是「關聯有多強」。這也是第 4 節中 lift 的 Top-20 被冷門的 HERB MARKER 佔滿的原因。
 
 ## 7. 視覺化
 - `figures/rules_support_confidence.png`：support（對數）對 confidence 的散佈圖，顏色是 log2(lift)，點的大小代表規則長度。可以看到高 lift 的規則集中在低 support 的區域，support 高的規則 lift 反而偏低，這是 lift 偏好冷門商品的直接證據。

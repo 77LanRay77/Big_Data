@@ -1,0 +1,15 @@
+{
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "logical_cores": 20,
+  "physical_cores": 20,
+  "ram_gb": 51.0,
+  "os": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "mlxtend": "0.25.0",
+  "repeats": 5,
+  "timeout_s": 600,
+  "date": "2026-12-02 01:45:41 CST"
+}

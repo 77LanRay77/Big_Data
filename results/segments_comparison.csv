@@ -1,0 +1,5 @@
+segment_a,segment_b,invoices_a,invoices_b,rules_a,rules_b,common,only_a,only_b,jaccard,item_jaccard,comparison,min_sup
+UK,Overseas,17901,1872,77,203,25,52,178,0.09803921568627451,0.1796875,uk_vs_overseas,0.02
+UK,Overseas,17901,1872,1231,4048,201,1030,3847,0.039582512800315085,0.3167701863354037,uk_vs_overseas,0.01
+Normal months,Festive (Sep-Nov),13199,6574,75,142,42,33,100,0.24,0.36538461538461536,normal_vs_festive,0.02
+Normal months,Festive (Sep-Nov),13199,6574,1593,2774,473,1120,2301,0.12146892655367232,0.3656509695290859,normal_vs_festive,0.01
