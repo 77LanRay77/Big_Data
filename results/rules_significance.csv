@@ -1,0 +1,11 @@
+,value
+min_sup,0.01
+min_conf,0.5
+rules,956.0
+hypotheses_m,3716.0
+sig_raw,956.0
+sig_bonferroni,956.0
+sig_bh,956.0
+sig_bh_m_equals_rules,956.0
+negative_correlation_rules,0.0
+min_p_nonsig_bonf,
