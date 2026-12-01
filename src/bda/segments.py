@@ -43,7 +43,7 @@ def jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if a | b else 1.0
 
 
-def compare_pair(a: SegmentRules, b: SegmentRules) -> dict[str, float]:
+def compare_pair(a: SegmentRules, b: SegmentRules) -> dict[str, object]:
     ka, kb = a.keys, b.keys
     return {
         "segment_a": a.name,

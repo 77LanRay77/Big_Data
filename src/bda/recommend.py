@@ -77,8 +77,8 @@ class CooccurrenceRecommender:
     def __post_init__(self) -> None:
         cnt: dict[str, int] = defaultdict(int)
         pair: dict[tuple[str, str], int] = defaultdict(int)
-        for b in self.baskets:
-            items = sorted(b)
+        for basket in self.baskets:
+            items = sorted(basket)
             for i in items:
                 cnt[i] += 1
             if len(items) > 200:  # skip giant wholesale baskets for pair counting (O(k^2))
@@ -87,11 +87,11 @@ class CooccurrenceRecommender:
                 for y in range(x + 1, len(items)):
                     pair[(items[x], items[y])] += 1
         nb: dict[str, list[tuple[str, float]]] = defaultdict(list)
-        for (a, b), c in pair.items():
+        for (x1, x2), c in pair.items():
             if c < 3:
                 continue
-            nb[a].append((b, c / cnt[a]))
-            nb[b].append((a, c / cnt[b]))
+            nb[x1].append((x2, c / cnt[x1]))
+            nb[x2].append((x1, c / cnt[x2]))
         self._nbrs = {k: sorted(v, key=lambda t: -t[1])[: self.top_per_item] for k, v in nb.items()}
 
     def recommend(self, basket: frozenset[str], k: int) -> list[str]:

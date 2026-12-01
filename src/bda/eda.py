@@ -61,7 +61,8 @@ def customer_frequency(df: pd.DataFrame) -> pd.Series:
 
 def run(df: pd.DataFrame) -> dict[str, float]:
     plotting.setup()
-    R, stats = config.RESULTS, {}
+    R = config.RESULTS
+    stats: dict[str, float] = {}
 
     ct = country_table(df)
     ct.to_csv(R / "eda_countries.csv")

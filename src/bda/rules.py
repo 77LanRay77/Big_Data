@@ -26,7 +26,7 @@ def generate(itemsets: Itemsets, n: int, min_conf: float = 0.5, labels: Sequence
         if len(z) < 2:
             continue
         zset = set(z)
-        level = [(i,) for i in z]
+        level: list[tuple[int, ...]] = [(i,) for i in z]
         k = 1
         while level and k < len(z) and (max_consequent is None or k <= max_consequent):
             ok: list[tuple[int, ...]] = []
@@ -41,7 +41,7 @@ def generate(itemsets: Itemsets, n: int, min_conf: float = 0.5, labels: Sequence
                     n_a.append(cx)
                     n_b.append(itemsets[y])
             ok_set = set(ok)
-            nxt = set()
+            nxt: set[tuple[int, ...]] = set()
             for a, b in combinations(sorted(ok), 2):
                 if a[:-1] == b[:-1]:
                     c = a + (b[-1],)

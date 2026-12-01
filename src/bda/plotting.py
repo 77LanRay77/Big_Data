@@ -7,6 +7,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from cycler import cycler  # noqa: E402
 
 from . import config  # noqa: E402
 
@@ -23,7 +24,7 @@ def setup() -> None:
             "axes.grid": True,
             "grid.alpha": 0.3,
             "font.size": 10,
-            "axes.prop_cycle": matplotlib.cycler(color=PALETTE),
+            "axes.prop_cycle": cycler(color=PALETTE),
         }
     )
 

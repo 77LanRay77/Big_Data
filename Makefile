@@ -7,7 +7,10 @@ export MPLBACKEND := Agg
 
 .PHONY: all venv data eda quality mining rules segments benchmark benchmark-quick slides test typecheck demo clean distclean
 
-all: data eda quality mining rules segments benchmark slides test
+BENCH ?= full
+BENCH_TARGET := $(if $(filter quick,$(BENCH)),benchmark-quick,benchmark)
+
+all: data eda quality mining rules segments $(BENCH_TARGET) slides test
 
 venv: .venv/bin/python
 .venv/bin/python: requirements.txt

@@ -143,13 +143,13 @@ def recommender_eval(df: pd.DataFrame) -> None:
         for sc in ("confidence", "lift", "kulczynski"):
             models[f"rules_{ms:g}_{sc}"] = recommend.RuleRecommender(seg.rules, sc, pop, backfill=False)
             models[f"rules_{ms:g}_{sc}+pop"] = recommend.RuleRecommender(seg.rules, sc, pop, backfill=True)
-    rows, hits = [], {}
+    rows: list[dict[str, object]] = []
+    hits: dict[str, np.ndarray] = {}
     for name, m in models.items():
         met, h = recommend.evaluate(m, cases, KS)
         hits[name] = h
         lo, hi = recommend.bootstrap_ci(h[:, KS.index(10)].astype(float))
-        met.update(model=name, **{"hit@10_ci_low": lo, "hit@10_ci_high": hi})
-        rows.append(met)
+        rows.append({"model": name, **met, "hit@10_ci_low": lo, "hit@10_ci_high": hi})
     res = pd.DataFrame(rows).set_index("model")
     # paired McNemar vs popularity at K=10
     j = KS.index(10)
