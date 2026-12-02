@@ -1,10 +1,18 @@
 # 最終自我審查
 
 ## 1. 從頭重現的檢查
-{{REPRO}}
+- 2026-12-02 10:35：在全新的 `git clone`（`/tmp/bda-repro`，沒有 venv 和資料）執行 `make all BENCH=quick`。
+- **第一次執行失敗**：Makefile 用 `touch .venv/bin/python` 當作「已安裝」的標記，但它是指向系統 Python 的符號連結，所以沒有寫入權限。已改用 `.venv/.installed` 標記檔修正（commit 在 `9e91bbc` 之後）。
+- **第二次執行成功**：耗時 5 分 22 秒（建立 venv、下載 24 MB 資料、清理、EDA、品質報告、探勘、規則、分群與推薦、快速效能實驗、54 個測試全部通過）。`make slides` 因為 clone 的環境沒有設定 `CHROME_PATH` 而失敗；依設計會被忽略，不影響 `make all`（README 說明了設定方式）。
+- **結果一致性**：除了效能相關的表格，`results/` 裡的 54 個 CSV 中有 52 個**逐位元組相同**，1 個 csv.gz 解壓後的內容和 `figures/` 的全部 PNG 也都相同。只有兩個檔案不同：
+  - `mining_equivalence.csv`：只有計時欄位 `seconds` 不同，其他欄位（是否一致、項目集數量）完全相同。
+  - `rfm_kmeans_selection.csv`：inertia 和 silhouette 在小數點後第 10 位以下有浮點差異（多執行緒 BLAS 的加總順序），顯示到 6 位小數時完全相同。
+- 完整的效能實驗（`make benchmark`）在 01:45～03:43 執行過一次，約 2 小時；為了時間，沒有在 clone 中重跑。
 
 ## 2. 測試與型別檢查
-{{TESTS}}
+- `make test`：**54 個測試全部通過**，包括 hypothesis 屬性測試（演算法和暴力枚舉比對、和 mlxtend 比對、null-invariance、反單調性、closed 集合的無損性、規則和 mlxtend `association_rules` 比對），以及真實資料的測試（清理後的統計和提案一致、2% 門檻下和 mlxtend 逐項一致）。
+- `make typecheck`（mypy）：`src/bda` 的 26 個模組**沒有任何型別錯誤**。
+- Streamlit demo：用 `streamlit.testing.v1.AppTest` 執行「預設、查詢 REGENCY、切換到海外」三個情境，沒有任何例外。
 
 ## 3. 對照派工要求逐項檢查
 | 階段 | 要求 | 狀態 | 位置 |
@@ -38,7 +46,7 @@
 | 5 | 環境紀錄、對數座標圖 | 完成 | results/benchmark_env.json、figures/benchmark_*.png |
 | 5 | 效能分析 | 完成 | docs/performance.md |
 | 6 | REPORT（論文格式） | 完成 | REPORT.md |
-| 6 | Marp 投影片和 PDF | {{SLIDES}} | slides.md、slides.pdf |
+| 6 | Marp 投影片和 PDF | 完成，15 頁；已用 Marp 和 headless Chrome 匯出 PDF | slides.md、slides.pdf |
 | 6 | Streamlit demo | 完成，用 AppTest 做過冒煙測試 | app/streamlit_app.py |
 | 6 | README：一行重現和預估時間 | 完成 | README.md |
 | 6 | 自我審查 | 本文件 | docs/review.md |
@@ -51,7 +59,7 @@
 5. **推薦評估**：只評估「同一張發票內的補齊」，沒有評估「下一次購買」；每張發票只藏起一項商品，也只用一個 seed。
 6. **效能**：純 Python 實作，絕對時間不能和 C/C++ 實作比較；計時期間機器上有其他 agent 的輕量工作，可能造成少量雜訊（標準差見 benchmark.csv）。
 7. **封存**：這個工作區會把 agent 的工具呼叫內容同步顯示在聊天室，所以部分中間數字可能已經出現在聊天紀錄中。
-8. **外部審查**：gemini-vertex 的審查和文獻補充，在撰寫本文件時{{GEMINI_STATUS}}。
+8. **外部審查**：gemini-vertex 的審查和文獻補充，在撰寫本文件時沒有取得（兩次交辦都沒有產出檔案，見 review-log.md）。
 
 ## 5. 還能改進的地方
 1. **效能**：用 numpy 的 packed bitset（`np.bitwise_and` 加上 popcount 查表）或 numba 改寫計數迴圈；FP-Growth 改用陣列表示的 FP-tree，避免每個節點都是 Python 物件。
