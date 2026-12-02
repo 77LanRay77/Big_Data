@@ -1,6 +1,6 @@
 # 文獻與方法調查（第 0 階段）
 
-> **狀態**：本文件的初稿由 lead 依照已知的經典文獻撰寫。第 0 階段原本要請 gemini-vertex 調查，但截至撰寫時還沒有收到它的回覆。收到 gemini-vertex 的調查結果和來源網址後，會補充在 §5，並在 docs/review-log.md 記錄採納了哪些內容。§3（使用 UCI Online Retail 的研究）目前只列出可以確定的原始論文，其他研究等 gemini-vertex 補充。
+> **狀態**：本文件由 lead 依照已知的經典文獻撰寫。第 0 階段原本要由 gemini-vertex 調查，但兩次交辦都沒有取得結果（見 docs/review-log.md）。§3（使用 UCI Online Retail 的研究）目前只列出可以確定的原始論文，其他研究需要外部補充和核對。
 
 ## 1. 興趣度量與 null-invariance
 

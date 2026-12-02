@@ -12,12 +12,12 @@ BENCH_TARGET := $(if $(filter quick,$(BENCH)),benchmark-quick,benchmark)
 
 all: data eda quality mining rules segments $(BENCH_TARGET) slides test
 
-venv: .venv/bin/python
-.venv/bin/python: requirements.txt
+venv: .venv/.installed
+.venv/.installed: requirements.txt
 	python3 -m venv .venv
 	.venv/bin/pip install -q --upgrade pip
 	.venv/bin/pip install -q -r requirements.txt
-	touch .venv/bin/python
+	touch .venv/.installed
 
 data: venv
 	$(PY) -m bda.data
