@@ -40,6 +40,7 @@ segments: data
 
 benchmark: data
 	$(PY) -m bda.benchmark
+	$(PY) -m bda.perf_analysis
 
 benchmark-quick: data
 	$(PY) -m bda.benchmark --quick

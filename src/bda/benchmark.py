@@ -189,7 +189,7 @@ def sweep(settings: list[tuple[str, float, float]], experiment: str, repeats: in
                 break
             times.append(float(r["seconds"]))  # type: ignore[arg-type]
             rss.append(float(r["rss_delta_mb"]))  # type: ignore[arg-type]
-            n_sets.add(int(r["n_itemsets"]))  # type: ignore[arg-type]
+            n_sets.add(int(r["n_itemsets"]))  # type: ignore[call-overload]
             n_tx = r["n_transactions"]
         row: dict[str, object] = {"experiment": experiment, "algorithm": algo, "min_sup": ms, "fraction": frac, "status": status, "runs": len(times)}
         if times:
@@ -228,9 +228,12 @@ def plots(bench: pd.DataFrame, scale: pd.DataFrame) -> None:
             axes[0].scatter(to["min_sup"] * 100, [TIMEOUT_S] * len(to), marker="x", s=60, color=plotting.PALETTE[k])
     n_sets = ok.groupby("min_sup")["n_itemsets"].max()
     axes[2].plot(n_sets.index * 100, n_sets.values, marker="o", color="k")
+    ticks = [5, 3, 2, 1, 0.5, 0.3, 0.2]
     for ax in axes:
         ax.set_xscale("log")
         ax.set_yscale("log")
+        ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+        ax.xaxis.set_minor_formatter(plt.NullFormatter())
         ax.set_xlabel("min_sup (%) — log")
         ax.invert_xaxis()
     axes[0].axhline(TIMEOUT_S, color="grey", ls=":", lw=1)
@@ -285,6 +288,9 @@ def main() -> None:
         return
     prepare()
     (R / "benchmark_env.json").write_text(json.dumps(environment(), indent=2))
+    sups: tuple[float, ...]
+    fracs: tuple[float, ...]
+    scale_sups: tuple[float, ...]
     if args.quick:
         sups, fracs, reps, scale_sups, tag = (0.05, 0.02, 0.01), (0.25, 1.0), 2, (0.01,), "_quick"
     else:

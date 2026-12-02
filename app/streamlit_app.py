@@ -60,7 +60,7 @@ c1.metric("rules (all)", f"{len(rules):,}")
 c2.metric("rules matching", f"{len(view):,}")
 c3.metric("null-invariant sort", "yes" if sort_by in measures.NULL_INVARIANT else "no")
 cols = ["rule", "support", "confidence", "lift", "kulczynski", "imbalance_ratio", "all_confidence", "max_confidence", "cosine", "jaccard", "leverage", "conviction", "chi2", "chi2_p"]
-st.dataframe(view[cols].head(int(top_n)), use_container_width=True, hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.4f") for c in cols[1:]})
+st.dataframe(view[cols].head(int(top_n)), width="stretch", hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.4f") for c in cols[1:]})
 st.download_button("Download CSV", view[cols].to_csv(index=False).encode(), file_name=f"rules_{segment}_{min_sup}.csv")
 with st.expander("How to read the measures"):
     st.markdown(
