@@ -26,7 +26,8 @@ make all BENCH=quick
 make test
 
 # 5. 開啟互動式 demo，瀏覽器打開 http://localhost:8501
-make demo
+make demo-zh   # 繁體中文版
+make demo      # 英文版
 ```
 
 **只想看結果、不想執行**：直接閱讀 [`REPORT.md`](REPORT.md) 和 [`slides.pdf`](slides.pdf)。所有表格都在 `results/`（CSV），所有圖都在 `figures/`（PNG），已經包含在 repo 裡。
@@ -86,14 +87,17 @@ make all
 | `make benchmark` | 完整效能實驗；`make benchmark-quick` 是快速的冒煙測試 |
 | `make test` | pytest（含 hypothesis 屬性測試和真實資料的一致性測試） |
 | `make typecheck` | mypy 型別檢查 |
-| `make demo` | 啟動 Streamlit 互動 demo（需要先執行 `make data`） |
+| `make demo-zh` / `make demo` | 啟動 Streamlit 互動 demo，繁體中文版／英文版（需要先執行 `make data`） |
 | `make clean` | 刪除 results、figures 和處理過的資料 |
 
 ## 互動式 demo
 ```bash
 make data      # 第一次需要
-make demo      # 開啟 http://localhost:8501
+make demo-zh   # 繁體中文版，開啟 http://localhost:8501
+make demo      # 英文版
 ```
+**語言**：有兩種方式可以切換。(1) 在側邊欄最上方的「語言／Language」選擇；(2) 在網址加上 `?lang=zh` 或 `?lang=en`。中文版會翻譯介面、子群名稱、度量名稱和表格欄名，下載的 CSV 也會使用中文欄名（UTF-8 BOM，可以直接用 Excel 開啟）。**商品名稱維持資料集原本的英文描述，沒有翻譯。**
+
 可以選擇子群（全部、英國、海外、平常月份、節慶季）、min_sup 和 min_conf，用商品描述或代碼查詢規則（可以指定出現在前項或後項），並依 12 種度量排序，也可以下載 CSV。規則是用本專案的 FP-Growth 即時探勘的；為了在小子群上維持互動速度，項目集長度上限是 4，而且 min_sup 至少要對應 15 張發票。
 
 ## 專案結構

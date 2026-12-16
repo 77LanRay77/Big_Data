@@ -45,3 +45,14 @@ def test_mine_filter_sort() -> None:
 
 def test_min_sup_floor() -> None:
     assert demo.min_sup_floor(1500) == pytest.approx(0.01)
+
+
+def test_i18n_tables_complete() -> None:
+    from bda import demo_i18n as i18n
+
+    assert set(i18n.TEXT["zh"]) == set(i18n.TEXT["en"])
+    assert set(i18n.SEGMENT_LABELS["zh"]) == set(demo.SEGMENTS)
+    assert set(i18n.SIDE_LABELS["zh"]) == {"either", "antecedent", "consequent"}
+    assert set(demo.SORTABLE) <= set(i18n.MEASURE_LABELS["zh"])
+    assert i18n.label(i18n.MEASURE_LABELS, "en", "lift") == "lift"
+    assert i18n.t("xx", "title") == i18n.TEXT["en"]["title"]

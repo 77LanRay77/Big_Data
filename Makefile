@@ -5,7 +5,7 @@ export PYTHONPATH := src
 export PYTHONHASHSEED := 42
 export MPLBACKEND := Agg
 
-.PHONY: all venv data eda quality mining rules segments benchmark benchmark-quick slides test typecheck demo clean distclean
+.PHONY: all venv data eda quality mining rules segments benchmark benchmark-quick slides test typecheck demo demo-zh clean distclean
 
 BENCH ?= full
 BENCH_TARGET := $(if $(filter quick,$(BENCH)),benchmark-quick,benchmark)
@@ -67,7 +67,10 @@ typecheck: venv
 	$(PY) -m mypy src/bda
 
 demo:
-	$(PY) -m streamlit run app/streamlit_app.py
+	BDA_LANG=en $(PY) -m streamlit run app/streamlit_app.py
+
+demo-zh:
+	BDA_LANG=zh $(PY) -m streamlit run app/streamlit_app.py
 
 clean:
 	rm -rf results/* figures/* data/processed/*
