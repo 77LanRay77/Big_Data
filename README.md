@@ -7,6 +7,36 @@
 - 決策紀錄：[`docs/decisions.md`](docs/decisions.md)
 - 各階段說明：`docs/`（literature、eda、data_quality、algorithms、rules、segments、performance、review、review-log）
 
+## 快速開始（使用方式）
+
+需求：Linux、macOS 或 Windows 的 WSL2，以及 Python 3.12、GNU make、git，第一次執行時需要網路來下載資料。
+
+```bash
+# 1. 取得程式
+git clone https://github.com/77LanRay77/Big_Data.git
+cd Big_Data
+
+# 2. 建立虛擬環境並安裝固定版本的套件，下載資料並驗證 sha256，然後清理資料
+make data
+
+# 3. 跑完整分析（不含約 2 小時的效能實驗），約 5 分鐘
+make all BENCH=quick
+
+# 4. 執行測試
+make test
+
+# 5. 開啟互動式 demo，瀏覽器打開 http://localhost:8501
+make demo
+```
+
+**只想看結果、不想執行**：直接閱讀 [`REPORT.md`](REPORT.md) 和 [`slides.pdf`](slides.pdf)。所有表格都在 `results/`（CSV），所有圖都在 `figures/`（PNG），已經包含在 repo 裡。
+
+**常見問題**
+- `python3 -m venv` 失敗：Ubuntu/Debian 要先安裝 `sudo apt install python3.12-venv`。
+- 沒有 `make`（Windows）：請在 WSL2 中執行；或依照 Makefile 的內容手動執行對應的 `python -m bda.<模組>`（記得先設定 `PYTHONPATH=src`）。
+- 完整的效能實驗（`make benchmark`）需要約 2 小時和 16 GB 以上的 RAM；min_sup = 0.2% 時，自寫的 Apriori 峰值約 9 GB。
+- 資料檔（`data/`）不放在 repo 裡，第一次執行 `make data` 時會自動從 UCI 下載。
+
 ## 一行重現
 
 ```bash
