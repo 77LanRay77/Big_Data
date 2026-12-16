@@ -32,7 +32,10 @@ make demo
 **只想看結果、不想執行**：直接閱讀 [`REPORT.md`](REPORT.md) 和 [`slides.pdf`](slides.pdf)。所有表格都在 `results/`（CSV），所有圖都在 `figures/`（PNG），已經包含在 repo 裡。
 
 **常見問題**
-- `python3 -m venv` 失敗：Ubuntu/Debian 要先安裝 `sudo apt install python3.12-venv`。
+- **需要 Python 3.12 以上**。Makefile 會自動在 PATH 中尋找 `python3.13`、`python3.12`、`python3`，使用第一個版本 ≥ 3.12 的；找不到時會停下來並提示安裝方式。
+  - **macOS**：系統內建的 `python3` 通常是 3.9，所以要另外安裝：`brew install python@3.12`，然後重新執行 `make data`。如果之前已經失敗過一次，不需要手動刪除 `.venv`，Makefile 會用 `--clear` 重建它。
+  - **Ubuntu/Debian**：`sudo apt install python3.12 python3.12-venv`。
+  - 也可以指定路徑：`make data PYTHON=/path/to/python3.12`。
 - 沒有 `make`（Windows）：請在 WSL2 中執行；或依照 Makefile 的內容手動執行對應的 `python -m bda.<模組>`（記得先設定 `PYTHONPATH=src`）。
 - 完整的效能實驗（`make benchmark`）需要約 2 小時和 16 GB 以上的 RAM；min_sup = 0.2% 時，自寫的 Apriori 峰值約 9 GB。
 - 資料檔（`data/`）不放在 repo 裡，第一次執行 `make data` 時會自動從 UCI 下載。

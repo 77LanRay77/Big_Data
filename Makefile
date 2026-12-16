@@ -12,9 +12,21 @@ BENCH_TARGET := $(if $(filter quick,$(BENCH)),benchmark-quick,benchmark)
 
 all: data eda quality mining rules segments $(BENCH_TARGET) slides test
 
+# Python >= 3.12 is required (pinned versions in requirements.txt). Picks the first
+# python3.13 / python3.12 / python3 on PATH that is >= 3.12;
+# override with `make data PYTHON=/path/to/python3.12`.
+PYTHON ?= $(shell for p in python3.13 python3.12 python3; do command -v $$p >/dev/null 2>&1 && $$p -c 'import sys; sys.exit(sys.version_info < (3, 12))' && echo $$p && break; done)
+
 venv: .venv/.installed
 .venv/.installed: requirements.txt
-	python3 -m venv .venv
+	@if [ -z "$(PYTHON)" ]; then \
+	  echo "ERROR: Python 3.12+ not found (python3 is $$(python3 --version 2>&1))."; \
+	  echo "  macOS:  brew install python@3.12"; \
+	  echo "  Ubuntu: sudo apt install python3.12 python3.12-venv"; \
+	  echo "  or:     make data PYTHON=/path/to/python3.12"; \
+	  exit 1; fi
+	@echo "using $(PYTHON): $$($(PYTHON) --version)"
+	$(PYTHON) -m venv --clear .venv
 	.venv/bin/pip install -q --upgrade pip
 	.venv/bin/pip install -q -r requirements.txt
 	touch .venv/.installed
