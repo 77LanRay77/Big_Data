@@ -15,7 +15,7 @@
 購物籃分析是零售業最早、也最常用的資料探勘應用之一，可以用來設計組合促銷、商品陳列和推薦系統。不過，實務上常遇到三個問題：
 1. **規則的「有趣程度」很難判斷**。support/confidence 架構會產生大量顯而易見或誤導的規則；lift、χ² 等常用度量在零售資料中會被「兩個商品都沒買」的交易（null transactions）主導（Tan et al. 2002；Wu et al. 2010）。
 2. **規則不一定能推廣**。不同客群、不同季節的購買模式可能不同，而且有統計意義不代表有商業價值。
-3. **演算法的選擇**。Apriori、FP-Growth、Eclat 的相對效能取決於資料的稀疏程度和門檻（FIMI'03），在真實零售資料上的表現需要實際驗證（Zheng et al. 2001）。
+3. **演算法的選擇**。Apriori、FP-Growth、Eclat 的相對效能取決於資料的稀疏程度和門檻（FIMI'03；Goethals & Zaki 2004），在真實零售資料上的表現需要實際驗證（Zheng et al. 2001）。
 
 因為提案原文沒有提供，本研究依照各階段的工作內容推定三個研究問題（見 docs/decisions.md D0）：
 
@@ -26,7 +26,7 @@
 ## 2. 資料
 
 ### 2.1 來源與清理
-資料來自 UCI Machine Learning Repository（Chen, Sain & Guo 2012），共 541,909 列、8 個欄位。下載的 zip 以 sha256 驗證（D1）。清理流程依序移除：取消單（`C` 開頭，9,288 列）、會計調整（`A` 開頭，3 列）、數量 ≤ 0（1,336 列）、單價 ≤ 0（1,179 列）、非商品代碼（郵資、手續費、折扣、禮券等 12 種代碼加上 `gift_` 前綴，2,345 列）、缺少描述（0 列，因為缺描述的列在單價 ≤ 0 那一步已經全部移除）、完全重複的列（5,221 列）。最後剩下 522,537 列，**19,773 張發票、3,907 種商品、平均每張發票 26.16 種商品**，和提案的預期值完全一致（`results/cleaning_steps.csv`；D3）。
+資料來自 UCI Machine Learning Repository（資料集：Chen 2015；原始研究：Chen, Sain & Guo 2012），共 541,909 列、8 個欄位。下載的 zip 以 sha256 驗證（D1）。清理流程依序移除：取消單（`C` 開頭，9,288 列）、會計調整（`A` 開頭，3 列）、數量 ≤ 0（1,336 列）、單價 ≤ 0（1,179 列）、非商品代碼（郵資、手續費、折扣、禮券等 12 種代碼加上 `gift_` 前綴，2,345 列）、缺少描述（0 列，因為缺描述的列在單價 ≤ 0 那一步已經全部移除）、完全重複的列（5,221 列）。最後剩下 522,537 列，**19,773 張發票、3,907 種商品、平均每張發票 26.16 種商品**，和提案的預期值完全一致（`results/cleaning_steps.csv`；D3）。
 
 ### 2.2 資料特性（docs/eda.md）
 - **英國主導**：英國佔 90.5% 的發票，其餘 37 個國家合計 1,872 張（圖 1）。
@@ -46,19 +46,20 @@
 ## 3. 方法
 
 ### 3.1 頻繁項目集演算法（docs/algorithms.md）
-- **Apriori**：F_{k-1} × F_{k-1} 前綴合併產生候選，用反單調性剪枝。支持度用**垂直 bitset 交集**計數（Python 任意精度整數的 AND 加 popcount），並快取前綴的 bitset，所以每個候選只需要一次 AND（D9）。
-- **FP-Growth**：依全域次數遞減排序後建立 FP-tree，用 header table 和 node-link 收集條件式模式基底，遞迴探勘，並做單一路徑最佳化。
-- **Eclat**：垂直 tidset，以前綴等價類深度優先搜尋，商品依支持度遞增排序；另外實作 diffset（dEclat）版本（D10）。
-- **closed/maximal**：只需要檢查直接超集（由反單調性保證），時間複雜度 O(Σ|X|)。
-- **正確性**：門檻判斷和 mlxtend 使用相同的浮點比較（`min_count_for`）。比對 mlxtend 時，先把支持度換回整數次數再逐項比較（D12）。
+關聯規則問題由 Agrawal et al. (1993) 提出。本研究實作的演算法與出處如下。
+- **Apriori**（Agrawal & Srikant 1994）：F_{k-1} × F_{k-1} 前綴合併產生候選，用反單調性剪枝。支持度用**垂直 bitset 交集**計數（Python 任意精度整數的 AND 加 popcount），並快取前綴的 bitset，所以每個候選只需要一次 AND（D9）。
+- **FP-Growth**（Han et al. 2000）：依全域次數遞減排序後建立 FP-tree，用 header table 和 node-link 收集條件式模式基底，遞迴探勘，並做單一路徑最佳化。
+- **Eclat**（Zaki 2000）：垂直 tidset，以前綴等價類深度優先搜尋，商品依支持度遞增排序；另外實作 diffset（dEclat，Zaki & Gouda 2003）版本（D10）。
+- **closed/maximal**（closed 項目集：Pasquier et al. 1999）：只需要檢查直接超集（由反單調性保證），時間複雜度 O(Σ|X|)。
+- **正確性**：門檻判斷和 mlxtend（Raschka 2018）使用相同的浮點比較（`min_count_for`）。比對 mlxtend 時，先把支持度換回整數次數再逐項比較（D12）。
 
 ### 3.2 規則與興趣度量（docs/rules.md）
-從頻繁項目集產生所有 conf ≥ min_conf 的規則，consequent 依信賴度反單調性逐層擴充。每條規則計算 12 種度量：support、confidence、lift、leverage、conviction、χ²（附 p 值）、all_confidence、max_confidence、Kulczynski、cosine、Imbalance Ratio、Jaccard。p 值用 Bonferroni 和 Benjamini–Hochberg 校正，假設數 m 取「從頻繁項目集可形成的所有規則」（D15）。排名差異用 Kendall τ-b 和 Top-20 重疊率衡量。
+從頻繁項目集產生所有 conf ≥ min_conf 的規則，consequent 依信賴度反單調性逐層擴充。每條規則計算 12 種度量（定義參考 Han et al. 2011；Wu et al. 2010）：support、confidence、lift、leverage、conviction（Brin et al. 1997）、χ²（附 p 值）、all_confidence、max_confidence、Kulczynski、cosine、Imbalance Ratio、Jaccard。p 值用 Bonferroni 和 Benjamini–Hochberg（Benjamini & Hochberg 1995）校正，假設數 m 取「從頻繁項目集可形成的所有規則」（參考 Webb 2007；D15）。排名差異用 Kendall τ-b 和 Top-20 重疊率衡量。
 
 ### 3.3 分群、穩定性與推薦（docs/segments.md）
 - **分群**：英國／海外、平常月份／節慶季（9～11 月）、RFM 五群。用相同的 min_sup 分別探勘，比較規則集合的 Jaccard。對「只在某群出現」的規則，用兩比例 z 檢定加上 BH 校正，區分真實差異和門檻雜訊（D18）。
 - **時間穩定性**：以前 9 個月（2010-12～2011-08）探勘，在後 4 個月驗證；另外逐月探勘。逐月探勘時排除大於第 99 百分位的大購物籃，避免小樣本被少數超大發票主導（D19）。
-- **推薦評估**：規則只用訓練期產生，在測試期的 6,897 張發票上做留一法（固定 seed）。指標是 hit@K 和 precision@K（K = 1, 3, 5, 10），附 bootstrap 95% 信賴區間，並用 McNemar 檢定和熱門商品基準做配對比較。比較的對象有熱門商品、商品共現，以及以 confidence、lift、Kulczynski 排序的規則推薦（D20）。
+- **推薦評估**：規則只用訓練期產生，在測試期的 6,897 張發票上做留一法（固定 seed；評估方式參考 Sarwar et al. 2000）。指標是 hit@K 和 precision@K（K = 1, 3, 5, 10），附 bootstrap 95% 信賴區間，並用 McNemar 檢定和熱門商品基準做配對比較。比較的對象有熱門商品（Cremonesi et al. 2010）、商品共現，以及以 confidence、lift、Kulczynski 排序的規則推薦（D20）。
 
 ### 3.4 效能實驗（docs/performance.md）
 min_sup 從 5% 降到 0.2%，共 11 個點。5 種實作（3 種自寫，加上 mlxtend 的 apriori 和 fpgrowth）在每個設定各重複 5 次，每次都在獨立的子行程中執行。記錄時間（平均 ± 標準差）、峰值 RSS 增量（背景執行緒每 5 ms 取樣）和 tracemalloc 峰值（另外執行一次，避免干擾計時），逾時上限 600 秒。擴展性實驗抽樣 10%～100% 的交易（seed = 42），在 min_sup = 1% 和 0.5% 下進行。
@@ -117,7 +118,7 @@ min_sup 從 5% 降到 0.2%，共 11 個點。5 種實作（3 種自寫，加上 
 | 規則 0.3%，confidence | 96.1% | 6.2% | 14.3% | 18.8% |
 | **規則 0.3%，Kulczynski + 熱門補位** | 100% | **6.7%** | **15.8%** | **20.7%（19.8–21.7）** |
 
-- 規則推薦明顯勝過兩個基準（McNemar p < 10⁻⁹⁷）。降低 min_sup 能同時提高涵蓋率和命中率。
+- 規則推薦明顯勝過兩個基準（McNemar p < 10⁻⁹⁷）。降低 min_sup 能同時提高涵蓋率和命中率，這和 Lin et al. (2002) 指出的「固定門檻會限制涵蓋率」相符。
 - **用 Kulczynski 排序最好，lift 最差**（同為 0.3% 時差 4.8 個百分點）。lift 偏好冷門的 consequent，這是 null-invariance 理論在推薦應用上的直接驗證（圖 12）。
 
 ![圖 12 推薦評估](figures/recommend_hit_precision.png)
@@ -167,21 +168,23 @@ min_sup 從 5% 降到 0.2%，共 11 個點。5 種實作（3 種自寫，加上 
 7. 第 0 階段的文獻調查和各階段的外部審查（gemini-vertex）在撰寫時還沒有收到回覆，見 docs/review-log.md。
 
 ## 參考文獻
-- Agrawal, R., Imieliński, T., & Swami, A. (1993). Mining association rules between sets of items in large databases. *SIGMOD*.
-- Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association rules. *VLDB*.
-- Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate. *JRSS-B*, 57(1).
-- Brin, S., Motwani, R., Ullman, J. D., & Tsur, S. (1997). Dynamic itemset counting and implication rules for market basket data. *SIGMOD*.
-- Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry. *J. Database Marketing & Customer Strategy Management*, 19(3), 197–208.
-- Cremonesi, P., Koren, Y., & Turrin, R. (2010). Performance of recommender algorithms on top-N recommendation tasks. *RecSys*.
+- Agrawal, R., Imieliński, T., & Swami, A. (1993). Mining association rules between sets of items in large databases. *SIGMOD*, 207–216. <https://doi.org/10.1145/170035.170072>
+- Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association rules. *VLDB*, 487–499. <https://vldb.org/conf/1994/P487.PDF>
+- Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *JRSS-B*, 57(1), 289–300. <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>
+- Brin, S., Motwani, R., Ullman, J. D., & Tsur, S. (1997). Dynamic itemset counting and implication rules for market basket data. *SIGMOD*, 255–264. <https://doi.org/10.1145/253260.253325>
+- Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. CC BY 4.0. <https://doi.org/10.24432/C5BW33>
+- Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry: A case study of RFM model-based customer segmentation using data mining. *Journal of Database Marketing & Customer Strategy Management*, 19(3), 197–208. <https://doi.org/10.1057/dbm.2012.17>
+- Cremonesi, P., Koren, Y., & Turrin, R. (2010). Performance of recommender algorithms on top-N recommendation tasks. *RecSys*, 39–46. <https://doi.org/10.1145/1864708.1864721>
 - Goethals, B., & Zaki, M. J. (2004). Advances in frequent itemset mining implementations: report on FIMI'03. *SIGKDD Explorations*, 6(1).
-- Han, J., Kamber, M., & Pei, J. (2011). *Data Mining: Concepts and Techniques* (3rd ed.), Ch. 6.
-- Han, J., Pei, J., & Yin, Y. (2000). Mining frequent patterns without candidate generation. *SIGMOD*.
-- Lin, W., Alvarez, S. A., & Ruiz, C. (2002). Efficient adaptive-support association rule mining for recommender systems. *DMKD*, 6(1).
+- Han, J., Kamber, M., & Pei, J. (2011). *Data Mining: Concepts and Techniques* (3rd ed.), Ch. 6. Morgan Kaufmann.
+- Han, J., Pei, J., & Yin, Y. (2000). Mining frequent patterns without candidate generation. *SIGMOD*, 1–12. <https://doi.org/10.1145/342009.335372>
+- Lin, W., Alvarez, S. A., & Ruiz, C. (2002). Efficient adaptive-support association rule mining for recommender systems. *DMKD*, 6(1), 83–105. <https://doi.org/10.1023/A:1013284820704>
 - Pasquier, N., Bastide, Y., Taouil, R., & Lakhal, L. (1999). Discovering frequent closed itemsets for association rules. *ICDT*.
-- Sarwar, B., Karypis, G., Konstan, J., & Riedl, J. (2000). Analysis of recommendation algorithms for e-commerce. *ACM EC*.
-- Tan, P.-N., Kumar, V., & Srivastava, J. (2002). Selecting the right interestingness measure for association patterns. *KDD*.
-- Webb, G. I. (2007). Discovering significant patterns. *Machine Learning*, 68(1).
-- Wu, T., Chen, Y., & Han, J. (2010). Re-examination of interestingness measures in pattern mining: a unified framework. *DMKD*, 21(3).
-- Zaki, M. J. (2000). Scalable algorithms for association mining. *IEEE TKDE*, 12(3).
-- Zaki, M. J., & Gouda, K. (2003). Fast vertical mining using diffsets. *KDD*.
-- Zheng, Z., Kohavi, R., & Mason, L. (2001). Real world performance of association rule algorithms. *KDD*.
+- Raschka, S. (2018). MLxtend: Providing machine learning and data science utilities and extensions to Python's scientific computing stack. *Journal of Open Source Software*, 3(24), 638. <https://doi.org/10.21105/joss.00638>
+- Sarwar, B., Karypis, G., Konstan, J., & Riedl, J. (2000). Analysis of recommendation algorithms for e-commerce. *ACM EC*. <https://doi.org/10.1145/352871.352887>
+- Tan, P.-N., Kumar, V., & Srivastava, J. (2002). Selecting the right interestingness measure for association patterns. *KDD*, 32–41. <https://doi.org/10.1145/775047.775053>
+- Webb, G. I. (2007). Discovering significant patterns. *Machine Learning*, 68(1). <https://doi.org/10.1007/s10994-007-5006-x>
+- Wu, T., Chen, Y., & Han, J. (2010). Re-examination of interestingness measures in pattern mining: a unified framework. *DMKD*, 21(3), 371–397. <https://doi.org/10.1007/s10618-009-0161-2>
+- Zaki, M. J. (2000). Scalable algorithms for association mining. *IEEE TKDE*, 12(3), 372–390. <https://doi.org/10.1109/69.846291>
+- Zaki, M. J., & Gouda, K. (2003). Fast vertical mining using diffsets. *KDD*. <https://doi.org/10.1145/956750.956788>
+- Zheng, Z., Kohavi, R., & Mason, L. (2001). Real world performance of association rule algorithms. *KDD*, 401–406. <https://doi.org/10.1145/502512.502572>

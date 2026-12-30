@@ -3,7 +3,8 @@
 以 UCI Online Retail 資料集（2010-12 到 2011-12，541,909 列）做關聯規則分析：自己實作 Apriori、FP-Growth、Eclat，比較 12 種興趣度量，並做分群、時間穩定性、推薦評估和效能實驗。
 
 - 完整報告：[`REPORT.md`](REPORT.md)
-- 投影片：[`slides.md`](slides.md)（Marp）和 `slides.pdf`
+- 期末報告簡報：[`購物籃分析.pptx`](購物籃分析.pptx)（17 頁，含講稿與參考文獻）
+- 早期技術版投影片：[`slides.md`](slides.md)（Marp）和 `slides.pdf`，內容與期末簡報不同
 - 決策紀錄：[`docs/decisions.md`](docs/decisions.md)
 - 各階段說明：`docs/`（literature、eda、data_quality、algorithms、rules、segments、performance、review、review-log）
 
@@ -30,7 +31,7 @@ make demo-zh   # 繁體中文版
 make demo      # 英文版
 ```
 
-**只想看結果、不想執行**：直接閱讀 [`REPORT.md`](REPORT.md) 和 [`slides.pdf`](slides.pdf)。所有表格都在 `results/`（CSV），所有圖都在 `figures/`（PNG），已經包含在 repo 裡。
+**只想看結果、不想執行**：直接閱讀 [`REPORT.md`](REPORT.md) 和 [`購物籃分析.pptx`](購物籃分析.pptx)。所有表格都在 `results/`（CSV），所有圖都在 `figures/`（PNG），已經包含在 repo 裡。
 
 **常見問題**
 - **需要 Python 3.12 以上**。Makefile 會自動在 PATH 中尋找 `python3.13`、`python3.12`、`python3`，使用第一個版本 ≥ 3.12 的；找不到時會停下來並提示安裝方式。
@@ -127,3 +128,7 @@ docs/                各階段文件
 - 所有隨機性都使用 `config.SEED = 42`（抽樣、留一法、bootstrap、k-means、網路圖排版），Makefile 設定 `PYTHONHASHSEED=42`。
 - 資料的 sha256 寫在程式中，不一致時會直接報錯。
 - 效能實驗的數字會受硬體影響；實驗環境記錄在 `results/benchmark_env.json`。
+
+## 資料來源與授權
+- 資料集：Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5BW33>，採 CC BY 4.0 授權。
+- 完整參考文獻見 [`REPORT.md`](REPORT.md) 的「參考文獻」。

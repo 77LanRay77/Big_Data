@@ -1,6 +1,6 @@
 # 文獻與方法調查（第 0 階段）
 
-> **狀態**：本文件由 lead 依照已知的經典文獻撰寫。第 0 階段原本要由 gemini-vertex 調查，但兩次交辦都沒有取得結果（見 docs/review-log.md）。§3（使用 UCI Online Retail 的研究）目前只列出可以確定的原始論文，其他研究需要外部補充和核對。
+> **範圍**：本文件整理本專案用到的經典文獻，不是系統性文獻回顧。原本規劃的外部補充調查沒有取得結果，經過見 docs/review-log.md。
 
 ## 1. 興趣度量與 null-invariance
 
@@ -57,8 +57,9 @@
   - 資料集的原始出處。資料來自英國一家以批發商為主要客戶的線上禮品零售商，期間是 2010-12 到 2011-12。
   - 方法：清理資料後計算 RFM，用 k-means 分群，再用決策樹描述各群。
   - 結論：把顧客分成數個具有商業意義的群體（例如高價值的批發客戶），並提出針對各群的行銷建議。
+- **資料集引用**：Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5BW33>（CC BY 4.0，使用時須註明出處）。
 - UCI 資料集頁面：<https://archive.ics.uci.edu/dataset/352/online+retail>。後續的 Online Retail II（2009–2011）：<https://archive.ics.uci.edu/dataset/502/online+retail+ii>。
-- *（待 gemini-vertex 補充：其他使用這份資料做購物籃或關聯規則分析的研究，以及它們採用的 min_sup 和結論。）*
+- **範圍限制**：這裡只列出資料集的原始論文，沒有系統性回顧其他使用這份資料做購物籃分析的研究，因此本專案不宣稱結果優於或首見於既有研究。
 
 ### 用在本專案的做法
 1. 清理規則和 Chen et al. 一致（移除取消單、數量或單價非正數的列），並另外移除非商品代碼（D3）。
@@ -80,6 +81,3 @@
 2. 基準方法有兩個：熱門商品（Cremonesi et al.），以及商品對商品共現（較強的基準）。
 3. 比較不同的 min_sup，回應 Lin et al. 關於涵蓋率的論點：推薦需要比描述性分析更低的門檻。
 4. 比較用 confidence、lift、Kulczynski 排序候選商品的效果，把第 3 階段的 null-invariance 結論延伸到推薦情境。
-
-## 5. gemini-vertex 的補充調查
-*（等收到回覆後補上。）*
