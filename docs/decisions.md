@@ -16,7 +16,8 @@
 ### D1 資料來源與版本
 - **決策**：使用 UCI Machine Learning Repository 的官方 zip：<https://archive.ics.uci.edu/static/public/352/online+retail.zip>（內含 `Online Retail.xlsx`，541,909 列）。下載日期是 2026-12-02，zip 的 sha256 是 `f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b`，寫在 `src/bda/config.py`。`make data` 每次都會驗證雜湊。
 - **理由**：這是提案指定的版本。Online Retail II（2009–2011，約 106 萬列）的期間和欄位名稱都不同，不能混用。
-- **引用**：Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry. *Journal of Database Marketing & Customer Strategy Management*, 19(3), 197–208.
+- **資料集引用**：Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5BW33>（CC BY 4.0）。
+- **原始論文**：Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry. *Journal of Database Marketing & Customer Strategy Management*, 19(3), 197–208.
 
 ### D2 讀檔型別
 - **決策**：讀檔時把 `InvoiceNo`、`StockCode` 強制當成字串，並去掉前後空白。
@@ -134,3 +135,10 @@
 ### D20 推薦評估的設計
 - **決策**：時間切分（前 9 個月訓練、後 4 個月測試），測試發票內留一，固定 seed，K ∈ {1, 3, 5, 10}，搭配 bootstrap 信賴區間和 McNemar 檢定。
 - **理由**：隨機切分會讓同一位顧客或同一季的資訊同時出現在訓練和測試中，造成洩漏。McNemar 適合同一批案例上兩個模型的成對比較。
+
+## 第 5 階段：效能實驗
+
+### D21 mlxtend 的輸入格式
+> 2026-12-25 補記：程式碼與 performance.md 原本就引用 D21，但這裡漏了條目。以下依 `src/bda/benchmark.py` 和 performance.md §1 的現有內容整理。
+- **決策**：效能實驗中，mlxtend 的 `apriori` 和 `fpgrowth` 都使用稀疏 DataFrame（`pd.DataFrame.sparse.from_spmatrix`）當輸入，`apriori` 另外設定 `low_memory=True`。計時只包含探勘本身，不含建立 DataFrame。
+- **理由**：這是 mlxtend 建議的稀疏資料格式，本資料的購物籃矩陣也很稀疏。
